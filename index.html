@@ -53,7 +53,7 @@ input{flex:1 1 180px;background:#fff;color:var(--ink);border:2px solid var(--wal
 <body>
 <main>
 <h1>Świąteczny escape room</h1>
-<p>Prezent jest zamknięty na szyfr. Przeszukaj pokój, rozwiąż 5 zagadek i zdobądź cyfry do kłódki.</p>
+<p>Prezent jest zamknięty na szyfr. Przeszukaj pokój, rozwiąż 6 zagadek i zdobądź cyfry do kłódki.</p>
 
 <svg id="room" viewBox="0 0 900 600" role="group" aria-label="Pokój z ukrytymi zagadkami">
   <defs>
@@ -101,6 +101,12 @@ input{flex:1 1 180px;background:#fff;color:var(--ink);border:2px solid var(--wal
     <path d="M150 390Q112 360 76 376V390Q115 378 150 398Q185 378 224 390V376Q188 360 150 390Z" fill="#fff3dc"/>
     <path d="M150 390V398" stroke="#b89f78" stroke-width="3"/>
     <rect class="ring" x="40" y="345" width="220" height="195" rx="12"/>
+  </g>
+
+  <g class="hot" data-id="kolko" tabindex="0" role="button" aria-label="Różowe kółeczko">
+    <ellipse cx="312" cy="566" rx="24" ry="6" fill="#5a1420" opacity=".5"/>
+    <circle cx="310" cy="542" r="23" fill="#ff7fb8"/><circle cx="310" cy="542" r="15" fill="#ffa9d0"/><circle cx="310" cy="527" r="4" fill="#5a1420"/>
+    <circle class="ring" cx="310" cy="542" r="34"/>
   </g>
 
   <g class="hot" data-id="choinka" tabindex="0" role="button" aria-label="Choinka">
@@ -160,9 +166,9 @@ input{flex:1 1 180px;background:#fff;color:var(--ink);border:2px solid var(--wal
 // ===== ZAGADKI: tutaj możesz zmieniać treść, odpowiedzi i cyfry =====
 // Odpowiedzi wpisuj małymi literami i bez polskich znaków.
 const riddles = [
-  {id:'choinka', name:'Choinka', digit:9, answers:['7','siedem'],
-   text:'Bombki mają różne kolory, ale liczą się tylko czerwone.\n\nIle czerwonych bombek wisi na choince?',
-   hint:'Wróć do pokoju i licz od czubka w dół. Gwiazda się nie liczy.'},
+  {id:'choinka', name:'Choinka', digit:9, answers:['16','szesnascie'],
+   text:'Ta na obrazku to tylko podpucha! Chodzi o prawdziwą choinkę, tę na Internetowej.\n\nIle czerwonych bombek na niej wisi?',
+   hint:'Podejdź do choinki na Internetowej i licz od czubka w dół. Obejdź ją dookoła!'},
   {id:'kominek', name:'Kominek', digit:3, answers:['32','trzydziesci dwa'],
    text:'Na skarpetach nad kominkiem ktoś wyszył liczby:\n\n2, 4, 8, 16, …\n\nJaka liczba powinna być na piątej skarpecie?',
    hint:'Każda liczba jest dwa razy większa od poprzedniej.'},
@@ -174,14 +180,17 @@ const riddles = [
    hint:'Cofnij każdą literę o jedną: T to S, R to Q… To nazwa sportu.'},
   {id:'okno', name:'Okno', digit:7, answers:['balwan','balwanek'],
    text:'Zimą na podwórku stoi,\nciepłego słońca się boi.\nMarchewkę ma zamiast nosa,\nnie straszna mu śnieżna szosa.\n\nKto to?',
-   hint:'Lepi się go z trzech śniegowych kul.'}
+   hint:'Lepi się go z trzech śniegowych kul.'},
+  {id:'kolko', name:'Różowe kółeczko', digit:8, answers:['385'],
+   text:'Gdzieś ukryło się prawdziwe różowe kółeczko. To smart tag!\n\nWeź telefon wujka i zacznij szukać :)\nPrzy kółeczku znajdziesz liczbę z 3 cyfr. Wpisz ją tutaj.',
+   hint:'Poproś wujka, żeby włączył w telefonie szukanie taga. Idź tam, gdzie prowadzi telefon, i nasłuchuj.'}
 ];
-const gift = {id:'prezent', name:'Prezent', answers:['53917'],
-  text:'Na bileciku jest napisane, w jakiej kolejności wpisać cyfry:\n\nNajpierw to, co odmierza czas.\nPotem to, co grzeje.\nDalej to, co pachnie lasem.\nNastępnie to, co się czyta.\nNa końcu to, przez co widać śnieg.',
-  hint:'Kolejność: zegar, kominek, choinka, książka, okno.'};
+const gift = {id:'prezent', name:'Prezent', answers:['539178'],
+  text:'Na bileciku jest napisane, w jakiej kolejności wpisać cyfry:\n\nNajpierw to, co odmierza czas.\nPotem to, co grzeje.\nDalej to, co pachnie lasem.\nNastępnie to, co się czyta.\nPóźniej to, przez co widać śnieg.\nNa końcu to, co pomógł znaleźć telefon wujka.',
+  hint:'Kolejność: zegar, kominek, choinka, książka, okno, różowe kółeczko.'};
 // ====================================================================
 
-const $ = id => document.getElementById(id), KEY = 'escape-room-swieta';
+const $ = id => document.getElementById(id), KEY = 'escape-room-swieta-2';
 let solved = [], current;
 try { solved = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(solved)); } catch {} };
@@ -196,7 +205,7 @@ $('socks').innerHTML = [2,4,8,16,'?'].map((n,i) => `<g transform="translate(${29
 function draw() {
   $('list').innerHTML = [...riddles, gift].map(r => {
     const ok = solved.includes(r.id);
-    return `<button data-id="${r.id}" class="${ok?'done':''}"><span>${r.name}</span><b>${r === gift ? solved.length + '/5' : ok ? r.digit : '?'}</b></button>`;
+    return `<button data-id="${r.id}" class="${ok?'done':''}"><span>${r.name}</span><b>${r === gift ? solved.length + '/' + riddles.length : ok ? r.digit : '?'}</b></button>`;
   }).join('');
 }
 function open(id) {
@@ -204,7 +213,7 @@ function open(id) {
   const done = solved.includes(id), locked = current === gift && solved.length < riddles.length;
   $('name').textContent = current.name;
   $('text').textContent = done ? `Ta zagadka jest już rozwiązana. Twoja cyfra to ${current.digit}.`
-    : locked ? `Kłódka ma 5 cyfr. Masz na razie ${solved.length}. Rozwiąż wszystkie zagadki w pokoju i wróć tutaj.` : current.text;
+    : locked ? `Kłódka ma ${riddles.length} cyfr. Masz na razie ${solved.length}. Rozwiąż wszystkie zagadki w pokoju i wróć tutaj.` : current.text;
   $('form').hidden = done || locked; $('form').style.display = done || locked ? 'none' : '';
   $('hint').style.visibility = done || locked ? 'hidden' : '';
   $('answer').value = ''; $('msg').textContent = '';
