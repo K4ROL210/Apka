@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Świąteczny escape room</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@500;700&display=swap');
+:root{color-scheme:dark;--wall:#7d1f2e;--deep:#4d101c;--paper:#fff3dc;--ink:#3a0e17;--gold:#ffc94d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--deep);color:var(--paper);font:500 17px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px 16px 32px}
+h1,h2{font-family:Grandstander,system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,6vw,46px);font-weight:800}
+p{margin:8px 0}
+#room{display:block;width:100%;height:auto;margin-top:14px;border-radius:18px}
+.hot{cursor:pointer;outline:none}
+.hot:hover,.hot:focus-visible{filter:brightness(1.18)}
+.hot:focus-visible>.ring,.hot:hover>.ring{stroke:var(--gold)}
+.ring{fill:transparent;stroke:transparent;stroke-width:4;stroke-dasharray:10 7}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+button,input{font:700 17px Nunito,system-ui,sans-serif;min-height:48px;border-radius:12px;border:0;padding:8px 14px}
+button{cursor:pointer;background:var(--gold);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+nav button{background:var(--wall);color:var(--paper);display:flex;justify-content:space-between;align-items:center;gap:8px}
+nav button.done{background:var(--paper);color:var(--ink)}
+nav b{font:800 24px Grandstander,sans-serif}
+.plain{background:none;color:inherit;text-decoration:underline;padding-inline:4px}
+dialog{width:min(520px,calc(100vw - 24px));border:0;border-radius:18px;padding:24px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#1d0509c0}
+dialog button:focus-visible,dialog input:focus-visible{outline-color:var(--wall)}
+#text{white-space:pre-line;font-size:18px}
+form{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+input{flex:1 1 180px;background:#fff;color:var(--ink);border:2px solid var(--wall)}
+#msg{min-height:1.5em;font-weight:700;color:#a3142c}
+.row{display:flex;justify-content:space-between}
+#end{position:fixed;inset:0;overflow:auto;background:#14532f;color:#fff;display:grid;place-items:center;text-align:center;padding:24px}
+#end[hidden]{display:none}
+#end>div:not(#snow){position:relative;max-width:760px}
+#end h2{outline:none;font-size:clamp(44px,10vw,88px);font-weight:800;color:#fff}
+#end p{font:600 clamp(22px,4.5vw,34px)/1.3 Grandstander,sans-serif;margin:18px 0 24px}
+#end svg{width:min(300px,65vw);height:auto}
+#snow{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#snow i{position:absolute;top:-20px;background:#fff;border-radius:50%;opacity:.75;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(40px,105vh)}}
+.fire{animation:flick .7s ease-in-out infinite alternate;transform-origin:400px 466px}
+@keyframes flick{to{transform:scaleY(1.1)}}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#snow{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Świąteczny escape room</h1>
+<p>Prezent jest zamknięty na szyfr. Przeszukaj pokój, rozwiąż 5 zagadek i zdobądź cyfry do kłódki.</p>
+
+<svg id="room" viewBox="0 0 900 600" role="group" aria-label="Pokój z ukrytymi zagadkami">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#142a5c"/><stop offset="1" stop-color="#4a6fb0"/></linearGradient>
+    <linearGradient id="wallg"><stop stop-color="#8d2434"/><stop offset="1" stop-color="#6d1826"/></linearGradient>
+  </defs>
+  <rect width="900" height="600" fill="url(#wallg)"/>
+  <rect y="470" width="900" height="130" fill="#a8663a"/>
+  <path d="M0 512H900M0 556H900" stroke="#8a4f2a" stroke-width="3"/>
+  <rect y="456" width="900" height="16" fill="#5a1420"/>
+  <ellipse cx="410" cy="545" rx="260" ry="40" fill="#e8d3b0"/><ellipse cx="410" cy="545" rx="225" ry="30" fill="#b5303f"/>
+
+  <g class="hot" data-id="okno" tabindex="0" role="button" aria-label="Okno">
+    <rect x="50" y="60" width="200" height="230" rx="6" fill="#f3e2c4"/>
+    <rect x="64" y="74" width="172" height="202" fill="url(#sky)"/>
+    <circle cx="200" cy="110" r="17" fill="#fff3c9"/>
+    <path d="M64 242Q110 215 160 238T236 228V276H64Z" fill="#eaf3ff"/>
+    <g fill="#fff"><circle cx="90" cy="105" r="3"/><circle cx="125" cy="140" r="3"/><circle cx="105" cy="185" r="3"/><circle cx="180" cy="160" r="3"/><circle cx="212" cy="190" r="3"/><circle cx="165" cy="95" r="3"/></g>
+    <path d="M150 74V276M64 172H236" stroke="#f3e2c4" stroke-width="9"/>
+    <rect x="38" y="286" width="224" height="16" rx="4" fill="#d9bf94"/>
+    <rect class="ring" x="30" y="50" width="240" height="260" rx="12"/>
+  </g>
+
+  <g class="hot" data-id="zegar" tabindex="0" role="button" aria-label="Zegar">
+    <circle cx="400" cy="115" r="64" fill="#5b3017"/><circle cx="400" cy="115" r="52" fill="#fff3dc"/>
+    <g id="ticks" stroke="#3a0e17" stroke-width="4"></g>
+    <path d="M400 115V76" stroke="#3a0e17" stroke-width="5" stroke-linecap="round"/>
+    <path d="M400 115H427" stroke="#3a0e17" stroke-width="8" stroke-linecap="round"/><circle cx="400" cy="115" r="6" fill="#b5303f"/>
+    <circle class="ring" cx="400" cy="115" r="74"/>
+  </g>
+
+  <g class="hot" data-id="kominek" tabindex="0" role="button" aria-label="Kominek">
+    <rect x="300" y="250" width="200" height="222" fill="#c9b39a"/><rect x="470" y="250" width="30" height="222" fill="#a89077"/>
+    <path d="M335 472V360Q335 315 400 315T465 360V472Z" fill="#2a0f0c"/>
+    <g class="fire"><path d="M360 466Q345 420 378 395Q380 415 392 420Q388 380 415 355Q416 395 438 415Q450 445 436 466Z" fill="#ff7a2f"/><path d="M380 466Q374 440 396 425Q412 445 418 466Z" fill="#ffd55c"/></g>
+    <rect x="352" y="458" width="96" height="14" rx="7" fill="#6b3a1e"/>
+    <rect x="282" y="234" width="236" height="22" rx="4" fill="#6b3a1e"/>
+    <g id="socks"></g>
+    <rect class="ring" x="272" y="222" width="256" height="258" rx="12"/>
+  </g>
+
+  <g class="hot" data-id="ksiazka" tabindex="0" role="button" aria-label="Książka">
+    <path d="M75 420V530M225 420V530" stroke="#5b3017" stroke-width="14"/><rect x="50" y="402" width="200" height="20" rx="5" fill="#7a4524"/>
+    <path d="M150 392Q110 368 70 384V400H230V384Q190 368 150 392Z" fill="#2c5a8c"/>
+    <path d="M150 390Q112 360 76 376V390Q115 378 150 398Q185 378 224 390V376Q188 360 150 390Z" fill="#fff3dc"/>
+    <path d="M150 390V398" stroke="#b89f78" stroke-width="3"/>
+    <rect class="ring" x="40" y="345" width="220" height="195" rx="12"/>
+  </g>
+
+  <g class="hot" data-id="choinka" tabindex="0" role="button" aria-label="Choinka">
+    <rect x="695" y="470" width="50" height="60" fill="#5b3017"/>
+    <path d="M668 505H772L760 555H680Z" fill="#d9a441"/>
+    <path d="M720 290L865 490Q720 525 575 490Z" fill="#1c6b3c"/>
+    <path d="M720 185L835 365Q720 395 605 365Z" fill="#237d47"/>
+    <path d="M720 85L800 235Q720 260 640 235Z" fill="#2c9155"/>
+    <path d="M720 45l10 24 26 2-20 17 6 25-22-14-22 14 6-25-20-17 26-2Z" fill="#ffc94d"/>
+    <g id="balls"></g>
+    <rect class="ring" x="565" y="35" width="312" height="528" rx="12"/>
+  </g>
+
+  <g class="hot" data-id="prezent" tabindex="0" role="button" aria-label="Zamknięty prezent">
+    <ellipse cx="480" cy="585" rx="85" ry="9" fill="#5a1420" opacity=".5"/>
+    <rect x="405" y="500" width="150" height="85" fill="#f7f0e2"/><rect x="525" y="500" width="30" height="85" fill="#d8ccb5"/>
+    <rect x="395" y="484" width="170" height="24" rx="4" fill="#fffaf0"/>
+    <rect x="468" y="484" width="24" height="101" fill="#2c5a8c"/>
+    <path d="M480 484Q435 440 428 466T480 484Q525 440 532 466T480 484Z" fill="#3d76b3"/>
+    <path d="M468 535V524a12 12 0 0 1 24 0V535" fill="none" stroke="#5c5c66" stroke-width="6"/>
+    <rect x="460" y="533" width="40" height="32" rx="5" fill="#ffc94d"/><circle cx="480" cy="548" r="5" fill="#3a0e17"/>
+    <rect class="ring" x="385" y="440" width="190" height="154" rx="12"/>
+  </g>
+</svg>
+
+<nav id="list" aria-label="Zagadki"></nav>
+<button class="plain" id="reset">Zacznij od nowa</button>
+</main>
+
+<dialog id="dlg" aria-labelledby="name">
+  <h2 id="name"></h2>
+  <p id="text"></p>
+  <form id="form">
+    <input id="answer" aria-label="Twoja odpowiedź" placeholder="Twoja odpowiedź" autocomplete="off">
+    <button id="check">Sprawdź</button>
+  </form>
+  <p id="msg" role="status"></p>
+  <div class="row"><button class="plain" id="hint" type="button">Podpowiedź</button><button class="plain" id="close" type="button">Wróć do pokoju</button></div>
+</dialog>
+
+<section id="end" hidden>
+  <div id="snow"></div>
+  <div>
+    <svg viewBox="0 0 300 190" aria-hidden="true">
+      <g id="racket"><g transform="rotate(-50 150 105)"><path d="M140 118L150 145L160 118" fill="none" stroke="#ffc94d" stroke-width="7"/><rect x="143" y="142" width="14" height="70" rx="6" fill="#b5303f"/><ellipse cx="150" cy="70" rx="38" ry="52" fill="#ffffff22" stroke="#ffc94d" stroke-width="8"/><path d="M130 30V110M143 22V118M157 22V118M170 30V110M116 50H184M113 66H187M113 82H187M120 98H180" stroke="#fff" stroke-width="1.5"/></g></g>
+      <use href="#racket" transform="translate(300 0) scale(-1 1)"/>
+      <circle cx="150" cy="35" r="13" fill="#17191d"/><circle cx="146" cy="30" r="3" fill="#ffd84a"/>
+    </svg>
+    <h2 id="endTitle" tabindex="-1">Wesołych świąt!</h2>
+    <p>Twoja nagroda to escape room z wujkiem i gra w squasha :)</p>
+    <button id="again">Zagraj jeszcze raz</button>
+  </div>
+</section>
+
+<script>
+{
+// ===== ZAGADKI: tutaj możesz zmieniać treść, odpowiedzi i cyfry =====
+// Odpowiedzi wpisuj małymi literami i bez polskich znaków.
+const riddles = [
+  {id:'choinka', name:'Choinka', digit:9, answers:['7','siedem'],
+   text:'Bombki mają różne kolory, ale liczą się tylko czerwone.\n\nIle czerwonych bombek wisi na choince?',
+   hint:'Wróć do pokoju i licz od czubka w dół. Gwiazda się nie liczy.'},
+  {id:'kominek', name:'Kominek', digit:3, answers:['32','trzydziesci dwa'],
+   text:'Na skarpetach nad kominkiem ktoś wyszył liczby:\n\n2, 4, 8, 16, …\n\nJaka liczba powinna być na piątej skarpecie?',
+   hint:'Każda liczba jest dwa razy większa od poprzedniej.'},
+  {id:'zegar', name:'Zegar', digit:5, answers:['7','7:00','siodma','19','19:00'],
+   text:'Zegar ze wskazówkami stanął na godzinie 3:00.\n\nJaką godzinę pokazałby dokładnie za 100 godzin?',
+   hint:'Co 12 godzin wskazówki wracają w to samo miejsce. Ile zostaje ze 100, gdy odejmiesz pełne dwunastki?'},
+  {id:'ksiazka', name:'Książka', digit:1, answers:['squash'],
+   text:'Na otwartej stronie jest zaszyfrowane słowo:\n\nT R V B T I\n\nKażdą literę przesunięto o jedno miejsce do przodu w alfabecie angielskim. Jakie to słowo?',
+   hint:'Cofnij każdą literę o jedną: T to S, R to Q… To nazwa sportu.'},
+  {id:'okno', name:'Okno', digit:7, answers:['balwan','balwanek'],
+   text:'Zimą na podwórku stoi,\nciepłego słońca się boi.\nMarchewkę ma zamiast nosa,\nnie straszna mu śnieżna szosa.\n\nKto to?',
+   hint:'Lepi się go z trzech śniegowych kul.'}
+];
+const gift = {id:'prezent', name:'Prezent', answers:['53917'],
+  text:'Na bileciku jest napisane, w jakiej kolejności wpisać cyfry:\n\nNajpierw to, co odmierza czas.\nPotem to, co grzeje.\nDalej to, co pachnie lasem.\nNastępnie to, co się czyta.\nNa końcu to, przez co widać śnieg.',
+  hint:'Kolejność: zegar, kominek, choinka, książka, okno.'};
+// ====================================================================
+
+const $ = id => document.getElementById(id), KEY = 'escape-room-swieta';
+let solved = [], current;
+try { solved = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(solved)); } catch {} };
+const clean = s => s.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ');
+
+// Rysunki: 7 czerwonych, 5 złotych i 4 niebieskie bombki
+const balls = [[720,140,'r'],[695,190,'g'],[745,205,'b'],[680,222,'r'],[765,228,'g'],[720,275,'r'],[675,310,'b'],[765,305,'r'],[640,350,'g'],[715,345,'g'],[795,350,'b'],[680,410,'r'],[760,405,'g'],[630,465,'r'],[720,470,'b'],[810,465,'r']];
+$('balls').innerHTML = balls.map(([x,y,c]) => `<circle cx="${x}" cy="${y}" r="13" fill="${{r:'#ee2f3f',g:'#ffc94d',b:'#6fb7ff'}[c]}"/><circle cx="${x-4}" cy="${y-5}" r="3" fill="#fff"/>`).join('');
+$('ticks').innerHTML = Array.from({length:12}, (_,i) => `<path d="M400 68V76" transform="rotate(${i*30} 400 115)"/>`).join('');
+$('socks').innerHTML = [2,4,8,16,'?'].map((n,i) => `<g transform="translate(${292+i*43} 252)"><path d="M6 8H32V42Q32 58 16 58H4Q-4 48 8 42Z" fill="${i%2?'#237d47':'#c22c3d'}"/><rect x="3" width="32" height="13" rx="4" fill="#fff"/><text x="20" y="35" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="700" font-size="17" fill="#fff">${n}</text></g>`).join('');
+
+function draw() {
+  $('list').innerHTML = [...riddles, gift].map(r => {
+    const ok = solved.includes(r.id);
+    return `<button data-id="${r.id}" class="${ok?'done':''}"><span>${r.name}</span><b>${r === gift ? solved.length + '/5' : ok ? r.digit : '?'}</b></button>`;
+  }).join('');
+}
+function open(id) {
+  current = [...riddles, gift].find(r => r.id === id);
+  const done = solved.includes(id), locked = current === gift && solved.length < riddles.length;
+  $('name').textContent = current.name;
+  $('text').textContent = done ? `Ta zagadka jest już rozwiązana. Twoja cyfra to ${current.digit}.`
+    : locked ? `Kłódka ma 5 cyfr. Masz na razie ${solved.length}. Rozwiąż wszystkie zagadki w pokoju i wróć tutaj.` : current.text;
+  $('form').hidden = done || locked; $('form').style.display = done || locked ? 'none' : '';
+  $('hint').style.visibility = done || locked ? 'hidden' : '';
+  $('answer').value = ''; $('msg').textContent = '';
+  $('dlg').showModal();
+  if (!done && !locked) $('answer').focus();
+}
+function finish() {
+  $('dlg').close();
+  $('snow').innerHTML = Array.from({length:45}, () => { const s = 4 + Math.random()*9; return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${5+Math.random()*7}s;animation-delay:-${Math.random()*10}s"></i>`; }).join('');
+  $('end').hidden = false; document.querySelector('main').inert = true; $('endTitle').focus();
+}
+function reset() { solved = []; save(); draw(); $('end').hidden = true; document.querySelector('main').inert = false; }
+
+document.querySelector('main').addEventListener('click', e => { const t = e.target.closest('[data-id]'); if (t) open(t.dataset.id); });
+$('room').addEventListener('keydown', e => { const t = e.target.closest('[data-id]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(t.dataset.id); } });
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  let a = clean($('answer').value);
+  if (current === gift) a = a.replace(/\D/g,'');
+  if (!a) return;
+  if (!current.answers.includes(a)) {
+    $('msg').textContent = 'To nie to. Spróbuj jeszcze raz!';
+    $('dlg').classList.remove('shake'); void $('dlg').offsetWidth; $('dlg').classList.add('shake');
+    return;
+  }
+  if (current === gift) return finish();
+  solved.push(current.id); save(); draw();
+  $('text').textContent = `Brawo! Zdobywasz cyfrę ${current.digit}.` + (solved.length === riddles.length ? ' Masz już wszystkie. Czas otworzyć prezent!' : '');
+  $('form').style.display = 'none'; $('hint').style.visibility = 'hidden'; $('msg').textContent = ''; $('close').focus();
+});
+$('hint').onclick = () => $('msg').textContent = current.hint;
+$('close').onclick = () => $('dlg').close();
+$('reset').onclick = $('again').onclick = reset;
+draw();
+}
+</script>
+</body>
+</html>
